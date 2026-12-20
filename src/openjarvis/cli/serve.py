@@ -825,6 +825,9 @@ def serve(
         webhook_config=webhook_config,
         cors_origins=cors_origins,
     )
+    # Engines actually wired in, so /v1/engine/connection can tell whether
+    # the configured default (e.g. Ollama) is in use or was fallen back from.
+    app.state.active_engine_keys = [key for key, _ in multi_entries]
 
     console.print(
         f"[green]Starting OpenJarvis API server[/green]\n"
