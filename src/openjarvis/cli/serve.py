@@ -19,6 +19,7 @@ from openjarvis.engine import (
     discover_models,
     get_engine,
 )
+from openjarvis.engine._discovery import engine_wait_seconds, wait_for_default_engine
 from openjarvis.intelligence import (
     merge_discovered_models,
     register_builtin_models,
@@ -265,6 +266,19 @@ def serve(
     selection_model = (
         model_name or config.server.model or config.intelligence.default_model or None
     )
+    if not engine_key:
+        # At login the server can beat Ollama to start by a few seconds; the
+        # engine is picked once, so give a late local default time to come up.
+        wait_seconds = engine_wait_seconds()
+        if wait_seconds > 0:
+            wait_for_default_engine(
+                config,
+                timeout=wait_seconds,
+                on_wait=lambda: console.print(
+                    f"  Waiting up to {wait_seconds:.0f}s for engine "
+                    f"[cyan]{config.engine.default}[/cyan]..."
+                ),
+            )
     resolved = get_engine(config, engine_key, model=selection_model)
     if resolved is None:
         console.print(

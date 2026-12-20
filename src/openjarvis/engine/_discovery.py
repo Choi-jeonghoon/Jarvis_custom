@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import logging
+import os
+import time
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any, Dict, List, Tuple
+from typing import Any, Callable, Dict, List, Tuple
 
 from openjarvis.core.config import JarvisConfig
 from openjarvis.core.registry import EngineRegistry
@@ -171,6 +173,61 @@ def discover_models(
             logger.debug("Failed to list models for engine %r: %s", key, exc)
             result[key] = []
     return result
+
+
+_ENGINE_WAIT_ENV = "OPENJARVIS_ENGINE_WAIT_SECONDS"
+_DEFAULT_ENGINE_WAIT_SECONDS = 60.0
+
+
+def engine_wait_seconds() -> float:
+    """How long startup waits for a late local engine (env-overridable)."""
+    raw = os.environ.get(_ENGINE_WAIT_ENV)
+    if raw is None:
+        return _DEFAULT_ENGINE_WAIT_SECONDS
+    try:
+        value = float(raw)
+    except ValueError:
+        return _DEFAULT_ENGINE_WAIT_SECONDS
+    return value if value >= 0 else _DEFAULT_ENGINE_WAIT_SECONDS
+
+
+def wait_for_default_engine(
+    config: JarvisConfig,
+    *,
+    timeout: float,
+    interval: float = 2.0,
+    sleep: Callable[[float], None] = time.sleep,
+    clock: Callable[[], float] = time.monotonic,
+    on_wait: Callable[[], None] | None = None,
+) -> bool:
+    """Poll the configured local default engine until it is healthy.
+
+    At login the server can start a few seconds before Ollama does. Without
+    waiting, ``get_engine`` falls back to another engine for the server's
+    whole lifetime. Cloud or unregistered defaults are never waited on.
+    Returns True once healthy, False when not applicable or timed out.
+    """
+    default_key = config.engine.default
+    if not default_key or not EngineRegistry.contains(default_key):
+        return False
+    if getattr(EngineRegistry.get(default_key), "is_cloud", False):
+        return False
+
+    deadline = clock() + max(timeout, 0.0)
+    notified = False
+    while True:
+        try:
+            if _make_engine(default_key, config).health():
+                return True
+        except Exception as exc:
+            logger.debug("Engine %r not ready yet: %s", default_key, exc)
+        remaining = deadline - clock()
+        if remaining <= 0:
+            return False
+        if on_wait is not None and not notified:
+            notified = True
+            on_wait()
+        sleep(min(interval, remaining))
 
 
 def get_engine(
