@@ -89,10 +89,12 @@ async def reconnect_engine(request: Request):
     if getattr(app.state, "restart_requested", False):
         return {"status": "restarting"}
     status = await connection_status(app)
-    if status["active"]:
-        return {"status": "connected"}
+    # Reachability first: an engine wired in at startup that has since quit
+    # is not "connected", and restarting would only fall back again.
     if not status["reachable"]:
         return {"status": "unreachable"}
+    if status["active"]:
+        return {"status": "connected"}
     if getattr(app.state, "uvicorn_server", None) is None:
         return {"status": "unsupported"}
     request_restart(app)

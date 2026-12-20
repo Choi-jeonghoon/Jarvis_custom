@@ -22,8 +22,8 @@ export const OFFLINE_HINT = '맥에서 Ollama를 먼저 켜 주세요';
 
 export function viewFromConnection(conn: EngineConnection | null): OllamaView {
   if (!conn) return 'checking';
-  if (conn.active) return 'connected';
-  return conn.reachable ? 'needs-reconnect' : 'offline';
+  if (!conn.reachable) return 'offline';
+  return conn.active ? 'connected' : 'needs-reconnect';
 }
 
 export type ReconnectResult = Exclude<ReconnectStatus, 'restarting'> | 'timeout';
@@ -57,7 +57,7 @@ export async function runReconnect({
   while (now() < deadline) {
     await sleep(intervalMs);
     try {
-      if ((await fetchStatus()).active) return 'connected';
+      if (viewFromConnection(await fetchStatus()) === 'connected') return 'connected';
     } catch {
       // Server is restarting; keep waiting.
     }

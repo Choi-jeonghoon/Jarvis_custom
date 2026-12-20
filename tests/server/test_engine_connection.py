@@ -130,3 +130,11 @@ def test_run_server_no_reexec_on_normal_shutdown(monkeypatch) -> None:
     daemon.run_server(app, host="127.0.0.1", port=0)
 
     assert calls == []
+
+
+def test_reconnect_when_engine_in_use_but_now_down_reports_unreachable() -> None:
+    # Ollama was wired in at startup but has since quit: not "connected".
+    app = _app(reachable=False, active_keys=["ollama"])
+    resp = TestClient(app).post("/v1/engine/reconnect")
+    assert resp.json() == {"status": "unreachable"}
+    assert app.state.uvicorn_server.should_exit is False

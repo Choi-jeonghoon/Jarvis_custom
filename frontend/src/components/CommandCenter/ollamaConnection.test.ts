@@ -14,6 +14,8 @@ describe('viewFromConnection', () => {
     expect(viewFromConnection(conn(true, true))).toBe('connected');
     expect(viewFromConnection(conn(true, false))).toBe('needs-reconnect');
     expect(viewFromConnection(conn(false, false))).toBe('offline');
+    // Ollama was in use but has since quit: red, not green.
+    expect(viewFromConnection(conn(false, true))).toBe('offline');
   });
 
   it('uses the agreed labels', () => {
