@@ -1082,3 +1082,20 @@
   border-radius: 8px;
   cursor: pointer;
 }
+
+/* ── Ollama connection badge (top bar, beside the Claude toggle) ── */
+.cc-ollama-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cc-text-3);
+}
+.cc-ollama-btn.is-connected .cc-ollama-dot { background: #4ade80; box-shadow: 0 0 6px rgba(74, 222, 128, .6); }
+.cc-ollama-btn.is-needs-reconnect { color: var(--cc-amber); border-color: rgba(255, 181, 71, .5); }
+.cc-ollama-btn.is-needs-reconnect .cc-ollama-dot { background: var(--cc-amber); }
+.cc-ollama-btn.is-offline { color: #ff8a8a; border-color: rgba(255, 107, 107, .45); }
+.cc-ollama-btn.is-offline .cc-ollama-dot { background: #ff6b6b; }
+.cc-ollama-btn.is-reconnecting { color: var(--cc-amber); cursor: progress; }
+.cc-ollama-btn:disabled { opacity: .85; }
+.cc-ollama-spin { animation: cc-ollama-spin 1s linear infinite; }
+@keyframes cc-ollama-spin { to { transform: rotate(360deg); } }

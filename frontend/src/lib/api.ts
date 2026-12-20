@@ -306,6 +306,29 @@ export async function fetchServerInfo(): Promise<ServerInfo> {
   return res.json();
 }
 
+/** Whether the configured default engine (e.g. Ollama) is up and in use. */
+export interface EngineConnection {
+  engine: string;
+  is_cloud: boolean;
+  reachable: boolean;
+  active: boolean;
+}
+
+export type ReconnectStatus = 'connected' | 'unreachable' | 'unsupported' | 'restarting';
+
+export async function fetchEngineConnection(): Promise<EngineConnection> {
+  const res = await apiFetch(`/v1/engine/connection`);
+  if (!res.ok) throw new Error(`Failed to fetch engine connection: ${res.status}`);
+  return res.json();
+}
+
+/** Restarts the server when the default engine is up but not in use. */
+export async function reconnectEngine(): Promise<{ status: ReconnectStatus }> {
+  const res = await apiFetch(`/v1/engine/reconnect`, { method: 'POST' });
+  if (!res.ok) throw new Error(`Failed to reconnect engine: ${res.status}`);
+  return res.json();
+}
+
 export async function checkHealth(): Promise<boolean> {
   if (isTauri()) {
     try {
