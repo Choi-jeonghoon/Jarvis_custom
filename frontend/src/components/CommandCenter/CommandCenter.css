@@ -1099,3 +1099,6 @@
 .cc-ollama-btn:disabled { opacity: .85; }
 .cc-ollama-spin { animation: cc-ollama-spin 1s linear infinite; }
 @keyframes cc-ollama-spin { to { transform: rotate(360deg); } }
+
+/* ── Voice mute toggle (top bar) ── */
+.cc-voice-mute.is-muted { color: #ff8a8a; border-color: rgba(255, 107, 107, .45); }

@@ -120,7 +120,8 @@ export function ChatArea() {
 
       if (
         !app.settings.voiceOutputEnabled ||
-        !app.settings.voiceAutoplay
+        !app.settings.voiceAutoplay ||
+        app.settings.voiceMuted
       ) return;
 
       if (currentLast?.id !== completedMessageId) return;

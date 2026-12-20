@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { useTtsStore } from './tts';
 import { toSpeakableText } from './message-text';
-import { generateId } from './store';
+import { generateId, useAppStore } from './store';
 import { synthesizeSpeech } from './api';
 
 /**
@@ -147,6 +147,7 @@ export async function speakText(
   voiceName: string,
   opts: SpeakOptions = {},
 ): Promise<void> {
+  if (isVoiceMuted()) return;
   const speakable = toSpeakableText(text);
   if (!speakable) return;
 
@@ -159,6 +160,17 @@ export async function speakText(
     // Server synthesis failed: fall through to the browser voice.
   }
   await speakWithBrowser(speakable, voiceName, opts.lang ?? 'ko-KR');
+}
+
+/** True while the top-bar mute is on: every spoken output stays silent. */
+export function isVoiceMuted(): boolean {
+  return useAppStore.getState().settings.voiceMuted === true;
+}
+
+/** Turn the global mute on/off (saved); muting cuts off speech in progress. */
+export function setVoiceMuted(muted: boolean): void {
+  useAppStore.getState().updateSettings({ voiceMuted: muted });
+  if (muted) stopSpeaking();
 }
 
 export function stopSpeaking(): void {
@@ -223,7 +235,7 @@ export async function speakCaptions(
 ): Promise<void> {
   cancelSequence();
   const token = seqToken;
-  if (!captions.length) return;
+  if (!captions.length || isVoiceMuted()) return;
   useVoiceStore.getState().set({ talking: true });
   try {
     await speakSequence(captions, voiceName, token, onCaption);

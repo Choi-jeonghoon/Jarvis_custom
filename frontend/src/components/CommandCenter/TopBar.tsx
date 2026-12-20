@@ -6,6 +6,7 @@ import { useAppStore } from '../../lib/store';
 import { useSharedCommandCenterData } from './data';
 import { ClaudeToggle } from './ClaudeToggle';
 import { OllamaStatus } from './OllamaStatus';
+import { VoiceMuteToggle } from './VoiceMuteToggle';
 
 function useClock() {
   const [now, setNow] = useState(() => new Date());
@@ -57,6 +58,7 @@ export function TopBar() {
       </div>
 
       <div className="cc-topbar-right">
+        <VoiceMuteToggle />
         <OllamaStatus />
         <ClaudeToggle />
         <button

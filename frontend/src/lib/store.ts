@@ -120,6 +120,8 @@ interface Settings {
   answerPanelOpacity: number;
   // Read the answer aloud for typed questions too (voice questions always are).
   speakTypedReplies: boolean;
+  // Top-bar mute: silences every spoken output (replies, greeting, autoplay).
+  voiceMuted: boolean;
   // IANA time zone for dates in answers; '' = this device's zone.
   timeZone: string;
   // Claude toggle: when on, chats go to `claudeModel` (Anthropic API);
@@ -150,6 +152,7 @@ function loadSettings(): Settings {
     answerPanel: true,
     answerPanelOpacity: 0.6,
     speakTypedReplies: true,
+    voiceMuted: false,
     timeZone: '',
     claudeEnabled: false,
     claudeModel: 'claude-opus-5-5',
